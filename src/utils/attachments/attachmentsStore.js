@@ -14,6 +14,7 @@
 
 import { useEffect, useState, useCallback } from 'react'
 import { withCourseScope, getSelectedCourseId } from '../courses/courseStore'
+import { prepareAttachmentFile } from './prepareAttachmentFile'
 // Phase 3C: session-cookie auth. Uploads stay multipart — we send NO headers
 // at all so the browser sets the multipart/form-data boundary itself, and
 // `credentials: 'same-origin'` carries the httpOnly ti_session cookie. No
@@ -46,11 +47,12 @@ export async function uploadAttachment({ parentType, parentId, file, caption, up
   if (!parentType || !parentId || !file) {
     throw new Error('uploadAttachment requires parentType, parentId, file')
   }
+  const uploadFile = await prepareAttachmentFile(file)
   const fd = new FormData()
   fd.append('courseId',   getSelectedCourseId())
   fd.append('parentType', parentType)
   fd.append('parentId',   parentId)
-  fd.append('file',       file, file.name)
+  fd.append('file',       uploadFile, uploadFile.name)
   if (caption)    fd.append('caption',    caption)
   if (uploadedBy) fd.append('uploadedBy', uploadedBy)
 

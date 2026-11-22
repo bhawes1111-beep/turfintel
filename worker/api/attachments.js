@@ -39,15 +39,13 @@ const ALLOWED_PARENT_TYPES = new Set([
   'nutrient_sample_import',
 ])
 
-// Whitelist mirrors what mobile crews are likely to upload. HEIC covers
-// modern iPhones; webp covers Android photo apps. Phase 19 adds PDF for
-// the Chemical Import Wizard's label uploads.
+// HEIC/HEIF is converted to JPEG in the shared browser upload helper. Do not
+// accept raw HEIC here: most Display Board browsers cannot render it, which
+// would create a valid R2 object that appears as a broken image.
 const ALLOWED_CONTENT_TYPES = new Set([
   'image/jpeg',
   'image/png',
   'image/webp',
-  'image/heic',
-  'image/heif',
   'application/pdf',
 ])
 
@@ -57,8 +55,6 @@ const EXT_FOR_CONTENT_TYPE = {
   'image/jpeg':      'jpg',
   'image/png':       'png',
   'image/webp':      'webp',
-  'image/heic':      'heic',
-  'image/heif':      'heif',
   'application/pdf': 'pdf',
 }
 
@@ -207,6 +203,9 @@ export async function createAttachment(env, request) {
   if (!file || typeof file === 'string') return badRequest('file is required (multipart binary)')
 
   const contentType = file.type || 'application/octet-stream'
+  if (contentType === 'image/heic' || contentType === 'image/heif') {
+    return badRequest('HEIC/HEIF photos must be converted to JPEG before upload. Refresh TurfIntel and try again.')
+  }
   if (!ALLOWED_CONTENT_TYPES.has(contentType)) {
     return badRequest(`contentType ${contentType} not allowed. Whitelist: ${[...ALLOWED_CONTENT_TYPES].join(', ')}`)
   }
