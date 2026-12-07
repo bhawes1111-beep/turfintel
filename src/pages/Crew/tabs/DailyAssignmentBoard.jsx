@@ -2206,23 +2206,23 @@ export default function DailyAssignmentBoard({
                         {label}
                       </label>
                       ))}
-                      {lateEntry && (
                         <form
-                          key={`${selectedDate}:${courseId}:${lateEntry.arrivalTime ?? ''}`}
+                          style={{ flexBasis: '100%' }}
+                          key={`${selectedDate}:${courseId}:${lateEntry?.status ?? ''}:${lateEntry?.arrivalTime ?? ''}`}
                           onSubmit={event => {
                             event.preventDefault()
+                            if (!lateEntry || attendance.pending) return
                             const arrivalTime = new FormData(event.currentTarget).get('arrivalTime')
                             attendance.toggle(emp.id, 'late', true, arrivalTime)
                           }}
                         >
                           <label>
                             Arrival time{' '}
-                            <input name="arrivalTime" type="time" required defaultValue={lateEntry.arrivalTime ?? ''}
-                              aria-label={`Arrival time for ${emp.name}`} disabled={!!attendance.pending} />
+                            <input name="arrivalTime" type="time" required defaultValue={lateEntry?.arrivalTime ?? ''}
+                              aria-label={`Arrival time for ${emp.name}`} disabled={!lateEntry || !!attendance.pending} />
                           </label>{' '}
-                          <button type="submit" disabled={!!attendance.pending}>Save time</button>
+                          <button type="submit" disabled={!lateEntry || !!attendance.pending}>Save time</button>
                         </form>
-                      )}
                       </div>
                     )}
                     {conflictLabel && (
