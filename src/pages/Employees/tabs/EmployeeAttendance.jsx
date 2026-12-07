@@ -1,4 +1,4 @@
-import { Fragment, useState } from 'react'
+import { useState } from 'react'
 import { useSelectedCourseId } from '../../../utils/courses/courseStore'
 import { useAttendanceRows } from './useAttendance'
 
@@ -24,13 +24,9 @@ export default function EmployeeAttendance() {
       {result?.error && <p role="alert">Attendance could not be loaded.</p>}
       {result?.rows?.length === 0 && <p>No employees found.</p>}
       {!!result?.rows?.length && (
-        <table style={{ width: '100%', textAlign: 'left' }}>
-          <thead><tr><th>Employee</th><th>Recorded present</th><th>Late</th><th>Call outs</th><th>Last check-in date</th></tr></thead>
-          <tbody>
+        <div>
             {result.rows.map(row => (
-              <Fragment key={row.id}>
-                <tr>
-                  <th scope="row">
+              <div key={row.id}>
                     <button
                       type="button"
                       aria-expanded={expanded === row.id}
@@ -39,28 +35,30 @@ export default function EmployeeAttendance() {
                     >
                       <span aria-hidden="true">{expanded === row.id ? '-' : '+'}</span> {row.name}
                     </button>
-                  </th>
-                  <td>{row.days}</td><td>{row.late}</td><td>{row.callOut}</td><td>{row.lastDate ?? '-'}</td>
-                </tr>
                 {expanded === row.id && (
-                  <tr><td colSpan={5}>
+                  <div style={{ paddingInlineStart: 16 }}>
+                    <p>Recorded present: {row.days} · Late: {row.late} · Call outs: {row.callOut}</p>
+                    {row.lastDate && <p>Last check-in: {row.lastDate}</p>}
                     {row.incidents?.length ? (
                       <ul aria-label={`Attendance history for ${row.name}`}>
                         {row.incidents.map(incident => (
                           <li key={incident.date}>
                             <time dateTime={incident.date}>{incident.date}</time>
                             {' · '}{incident.status === 'late' ? 'Late' : 'Call Out'}
-                            {incident.arrivalTime && <> · Arrived at <time dateTime={incident.arrivalTime}>{incident.arrivalTime}</time></>}
+                            {incident.status === 'late' && (
+                              incident.arrivalTime
+                                ? <> · Arrived at <time dateTime={incident.arrivalTime}>{incident.arrivalTime}</time></>
+                                : ' · Arrival time not recorded'
+                            )}
                           </li>
                         ))}
                       </ul>
                     ) : <p>No late arrivals or call outs in this date range.</p>}
-                  </td></tr>
+                  </div>
                 )}
-              </Fragment>
+              </div>
             ))}
-          </tbody>
-        </table>
+        </div>
       )}
     </section>
   )
