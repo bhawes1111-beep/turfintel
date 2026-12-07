@@ -20,6 +20,7 @@ import {
 } from '../../../utils/assignments/assignmentsStore'
 import { createCalendarEvent } from '../../../utils/calendar/calendarStore'
 import { useSelectedCourseId } from '../../../utils/courses/courseStore'
+import { useDailyAttendance } from '../../Employees/tabs/useAttendance'
 import { useToast } from '../../../utils/feedback/toastContext'
 import { useEmployeeSchedulesData } from '../../../utils/schedules/schedulesStore'
 // Phase E.2 — per-date schedule overrides (off / sick / vacation for
@@ -432,6 +433,7 @@ export default function DailyAssignmentBoard({
   // so this client gate is convenience UX, not the authority.
   const { can, user } = useAuth()
   const canEditAssignments = can('canEditAssignments')
+  const attendance = useDailyAttendance(canEditAssignments ? courseId : null, selectedDate)
   const canTranslate = can('canSystemSettings')
   const [translating, setTranslating] = useState(false)
 
@@ -2138,7 +2140,7 @@ export default function DailyAssignmentBoard({
         <table className={styles.assignTable} data-crosswinds={isCrosswinds ? 'true' : 'false'}>
           <thead>
             <tr>
-              <th>Operator</th>
+              <th>Operator{attendance.error && <div role="alert">Attendance could not be loaded or saved.</div>}</th>
               <th>Role</th>
               <th>Availability</th>
               <th>Task</th>
@@ -2188,6 +2190,18 @@ export default function DailyAssignmentBoard({
                   data-conflict={conflictLabel ? conflictReason : undefined}
                 >
                   <td className={styles.cellName}>
+                    {canEditAssignments && (
+                      <label style={{ display: 'inline-flex', alignItems: 'center', minWidth: 44, minHeight: 44 }}>
+                        <input
+                          type="checkbox"
+                          aria-label={`Present: ${emp.name}`}
+                          title="Mark present"
+                          checked={attendance.rows?.some(row => row.employeeId === emp.id) ?? false}
+                          disabled={!attendance.rows || !!attendance.pending}
+                          onChange={event => attendance.toggle(emp.id, event.target.checked)}
+                        />
+                      </label>
+                    )}
                     {emp.name}
                     {conflictLabel && (
                       <span

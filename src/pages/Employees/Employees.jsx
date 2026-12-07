@@ -21,6 +21,7 @@ import EmployeesOverview     from './tabs/EmployeesOverview'
 import EmployeeRoster        from './tabs/EmployeeRoster'
 import EmployeeScheduleTab   from './tabs/EmployeeScheduleTab'
 import EmployeePayroll       from './tabs/EmployeePayroll'
+import EmployeeAttendance    from './tabs/EmployeeAttendance'
 import CrewRoles             from './tabs/CrewRoles'
 import Certifications        from './tabs/Certifications'
 import EmployeeTraining      from './tabs/EmployeeTraining'
@@ -32,6 +33,7 @@ const TABS = [
   'Active Employees',
   'Inactive Employees',
   'Schedule',
+  'Time & Attendance',
   'Payroll',
   'Training',
   'Crew Roles',
@@ -77,6 +79,7 @@ export default function Employees() {
         {activeTab === 'Inactive Employees' && <EmployeeRoster filter="inactive" onEdit={openEdit} />}
         {activeTab === 'Schedule'           && <EmployeeScheduleTab />}
         {activeTab === 'Payroll'            && <EmployeePayroll />}
+        {activeTab === 'Time & Attendance'  && <EmployeeAttendance />}
         {activeTab === 'Training'           && <EmployeeTraining />}
         {activeTab === 'Crew Roles'         && <CrewRoles onEdit={openEdit} />}
         {activeTab === 'Certifications'     && <Certifications />}

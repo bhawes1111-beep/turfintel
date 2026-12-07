@@ -57,6 +57,7 @@ const MUTATION_RULES = [
 
   ['/api/calendar-events',        'canEditAssignments'],
   ['/api/assignment-board-publications', 'canEditAssignments'],
+  ['/api/employee-attendance', 'canEditAssignments'],
   ['/api/task-templates',         'canEditAssignments'],   // Phase 9C.11
   ['/api/task-categories',        'canEditAssignments'],
   ['/api/weekly-goals',           'canEditAssignments'],

@@ -186,6 +186,7 @@ import {
   getAssignmentBoardPublication,
   postAssignmentBoardPublication,
 } from './api/assignmentBoardPublications.js'
+import { employeeAttendance } from './api/employeeAttendance.js'
 import {
   listPilotFeedback,
   getPilotFeedback,
@@ -1421,6 +1422,10 @@ async function handleApi(request, env, url, ctx) {
   // ── /api/assignment-board-publications ────────────────────────────────
   // A date-scoped publish marker. Posting does not rewrite assignments; it
   // tells the Display Board to reveal every ordered job for that day.
+  if (pathname === '/api/employee-attendance') {
+    return employeeAttendance(env, request, await resolveActor(request, env), courseId, url.searchParams)
+  }
+
   if (pathname === '/api/assignment-board-publications') {
     if (method === 'GET') {
       return getAssignmentBoardPublication(env, courseId, url.searchParams.get('date'))
