@@ -2171,6 +2171,7 @@ export default function DailyAssignmentBoard({
               const availabilityStatus = availabilityByEmpId.get(emp.id) ?? 'scheduled'
               const isAvailable = availabilityStatus === 'scheduled'
               const colSpan = isCrosswinds ? 8 : 6
+              const lateEntry = attendance.rows?.find(row => row.employeeId === emp.id && row.status === 'late')
               // If an employee is marked away after work was assigned,
               // keep the assignment visible and flag the mismatch so a
               // supervisor can clear it intentionally. Away employees
@@ -2205,6 +2206,23 @@ export default function DailyAssignmentBoard({
                         {label}
                       </label>
                       ))}
+                      {lateEntry && (
+                        <form
+                          key={`${selectedDate}:${courseId}:${lateEntry.arrivalTime ?? ''}`}
+                          onSubmit={event => {
+                            event.preventDefault()
+                            const arrivalTime = new FormData(event.currentTarget).get('arrivalTime')
+                            attendance.toggle(emp.id, 'late', true, arrivalTime)
+                          }}
+                        >
+                          <label>
+                            Arrival time{' '}
+                            <input name="arrivalTime" type="time" required defaultValue={lateEntry.arrivalTime ?? ''}
+                              aria-label={`Arrival time for ${emp.name}`} disabled={!!attendance.pending} />
+                          </label>{' '}
+                          <button type="submit" disabled={!!attendance.pending}>Save time</button>
+                        </form>
+                      )}
                       </div>
                     )}
                     {conflictLabel && (

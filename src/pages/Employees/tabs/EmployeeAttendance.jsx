@@ -50,6 +50,7 @@ export default function EmployeeAttendance() {
                           <li key={incident.date}>
                             <time dateTime={incident.date}>{incident.date}</time>
                             {' · '}{incident.status === 'late' ? 'Late' : 'Call Out'}
+                            {incident.arrivalTime && <> · Arrived at <time dateTime={incident.arrivalTime}>{incident.arrivalTime}</time></>}
                           </li>
                         ))}
                       </ul>
