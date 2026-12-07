@@ -23,8 +23,10 @@ export async function employeeAttendance(env, request, actor, courseId, params) 
         return badRequest('Select a valid range of up to one year')
       }
       const { results } = await env.DB.prepare(`
-        SELECT e.id, e.name, COUNT(a.employee_id) AS days,
-               MAX(a.attendance_date) AS lastDate
+        SELECT e.id, e.name, COUNT(CASE WHEN a.status IN ('present', 'late') THEN 1 END) AS days,
+               COUNT(CASE WHEN a.status = 'late' THEN 1 END) AS late,
+               COUNT(CASE WHEN a.status = 'call_out' THEN 1 END) AS callOut,
+               MAX(CASE WHEN a.status IN ('present', 'late') THEN a.attendance_date END) AS lastDate
           FROM crew_employees e
           LEFT JOIN employee_attendance a ON a.employee_id = e.id
            AND a.course_id = e.course_id AND a.attendance_date BETWEEN ? AND ?
@@ -34,22 +36,25 @@ export async function employeeAttendance(env, request, actor, courseId, params) 
       return json(results)
     }
     const { results } = await env.DB.prepare(`
-      SELECT employee_id AS employeeId, checked_in_at AS checkedInAt
+      SELECT employee_id AS employeeId, checked_in_at AS checkedInAt, status
         FROM employee_attendance WHERE course_id = ? AND attendance_date = ?
     `).bind(courseId, date).all()
     return json(results)
   }
   if (request.method !== 'POST' || summary) return json({ error: 'Method not allowed' }, 405)
   const body = await request.json().catch(() => null)
-  if (typeof body?.employeeId !== 'string' || typeof body?.present !== 'boolean') {
-    return badRequest('Employee and check-in status are required')
+  if (typeof body?.employeeId !== 'string' ||
+      !['late', 'call_out'].includes(body.status) || typeof body.checked !== 'boolean') {
+    return badRequest('Employee and attendance status are required')
   }
   const employee = await env.DB.prepare('SELECT id FROM crew_employees WHERE id = ? AND course_id = ?')
     .bind(body.employeeId, courseId).first()
   if (!employee) return notFound('Employee not found')
-  const sql = body.present
-    ? 'INSERT INTO employee_attendance (course_id, attendance_date, employee_id) VALUES (?, ?, ?) ON CONFLICT DO NOTHING'
-    : 'DELETE FROM employee_attendance WHERE course_id = ? AND attendance_date = ? AND employee_id = ?'
-  await env.DB.prepare(sql).bind(courseId, date, employee.id).run()
-  return json({ present: body.present })
+  const sql = body.checked
+    ? `INSERT INTO employee_attendance (course_id, attendance_date, employee_id, status) VALUES (?, ?, ?, ?)
+       ON CONFLICT(course_id, attendance_date, employee_id) DO UPDATE SET status = excluded.status,
+       checked_in_at = CURRENT_TIMESTAMP`
+    : 'DELETE FROM employee_attendance WHERE course_id = ? AND attendance_date = ? AND employee_id = ? AND status = ?'
+  await env.DB.prepare(sql).bind(courseId, date, employee.id, body.status).run()
+  return json({ ok: true })
 }

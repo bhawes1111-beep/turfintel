@@ -2190,19 +2190,23 @@ export default function DailyAssignmentBoard({
                   data-conflict={conflictLabel ? conflictReason : undefined}
                 >
                   <td className={styles.cellName}>
+                    {emp.name}
                     {canEditAssignments && (
-                      <label style={{ display: 'inline-flex', alignItems: 'center', minWidth: 44, minHeight: 44 }}>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', columnGap: 8 }}>
+                      {[['late', 'Late'], ['call_out', 'Call Out']].map(([status, label]) => (
+                      <label key={status} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, minHeight: 44 }}>
                         <input
                           type="checkbox"
-                          aria-label={`Present: ${emp.name}`}
-                          title="Mark present"
-                          checked={attendance.rows?.some(row => row.employeeId === emp.id) ?? false}
+                          aria-label={`${label}: ${emp.name}`}
+                          checked={attendance.rows?.some(row => row.employeeId === emp.id && row.status === status) ?? false}
                           disabled={!attendance.rows || !!attendance.pending}
-                          onChange={event => attendance.toggle(emp.id, event.target.checked)}
+                          onChange={event => attendance.toggle(emp.id, status, event.target.checked)}
                         />
+                        {label}
                       </label>
+                      ))}
+                      </div>
                     )}
-                    {emp.name}
                     {conflictLabel && (
                       <span
                         className={styles.conflictPill}

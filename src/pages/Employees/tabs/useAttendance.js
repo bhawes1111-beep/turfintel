@@ -30,15 +30,15 @@ export function useDailyAttendance(courseId, date) {
   const [pending, setPending] = useState(null)
   const [failedUrl, setFailedUrl] = useState(null)
 
-  async function toggle(employeeId, present) {
+  async function toggle(employeeId, status, checked) {
     setPending(url)
     setFailedUrl(null)
     try {
-      await attendanceRequest(url, { employeeId, present })
+      await attendanceRequest(url, { employeeId, status, checked })
       setResult(previous => {
         if (previous?.url !== url || !previous.rows) return previous
-        const rows = previous.rows.filter(row => row.employeeId !== employeeId)
-        if (present) rows.push({ employeeId })
+        const rows = previous.rows.filter(row => row.employeeId !== employeeId || (!checked && row.status !== status))
+        if (checked) rows.push({ employeeId, status })
         return { url, rows }
       })
     } catch {

@@ -24,10 +24,10 @@ export default function EmployeeAttendance() {
       {result?.rows?.length === 0 && <p>No employees found.</p>}
       {!!result?.rows?.length && (
         <table style={{ width: '100%', textAlign: 'left' }}>
-          <thead><tr><th>Employee</th><th>Days present</th><th>Last check-in date</th></tr></thead>
+          <thead><tr><th>Employee</th><th>Recorded present</th><th>Late</th><th>Call outs</th><th>Last check-in date</th></tr></thead>
           <tbody>
             {result.rows.map(row => (
-              <tr key={row.id}><td>{row.name}</td><td>{row.days}</td><td>{row.lastDate ?? '-'}</td></tr>
+              <tr key={row.id}><td>{row.name}</td><td>{row.days}</td><td>{row.late}</td><td>{row.callOut}</td><td>{row.lastDate ?? '-'}</td></tr>
             ))}
           </tbody>
         </table>
